@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Aesthetic Clock</title>
+    <!-- Import Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Import Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+        
+        /* Animasi Background Bergerak */
+        .animated-bg {
+            background: linear-gradient(-45deg, #ec4899, #8b5cf6, #db2777, #f472b6);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Efek Glassmorphism (Kaca) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        /* Font khusus angka supaya monospaced (lebar sama) */
+        .font-mono-digit {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Efek Glow pada teks */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Transisi halus */
+        .smooth-transition {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen flex items-center justify-center p-4 selection:bg-pink-300 selection:text-pink-900">
+
+    <!-- Container Utama -->
+    <main class="w-full max-w-md">
+        
+        <!-- Kartu Jam -->
+        <div class="glass-card rounded-3xl p-8 text-center text-white relative overflow-hidden">
+            
+            <!-- Hiasan Lingkaran Blur di belakang (dekorasi) -->
+            <div class="absolute -top-10 -left-10 w-32 h-32 bg-pink-400 rounded-full mix-blend-multiply filter blur-2xl opacity-50 animate-blob"></div>
+            <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-purple-400 rounded-full mix-blend-multiply filter blur-2xl opacity-50 animate-blob animation-delay-2000"></div>
+
+            <!-- Header: Ucapan -->
+            <div class="relative z-10 mb-6">
+                <p id="greeting" class="text-pink-100 text-lg font-light tracking-widest uppercase">Halo</p>
+                <div class="h-1 w-12 bg-white/50 mx-auto mt-2 rounded-full"></div>
+            </div>
+
+            <!-- Jam Utama -->
+            <div class="relative z-10 my-8">
+                <div class="text-7xl md:text-8xl font-bold font-mono-digit text-glow tracking-tighter" id="clock">
+                    00:00:00
+                </div>
+                <p class="text-pink-100 mt-2 font-mono-digit text-sm bg-white/10 inline-block px-3 py-1 rounded-full border border-white/20" id="ampm">
+                    AM
+                </p>
+            </div>
+
+            <!-- Tanggal -->
+            <div class="relative z-10 mb-8">
+                <p id="date" class="text-xl font-medium text-white/90">
+                    Memuat Tanggal...
+                </p>
+                <p id="day" class="text-pink-200 text-sm mt-1 uppercase tracking-wide">
+                    ...
+                </p>
+            </div>
+
+            <!-- Tombol Toggle Format (12h/24h) -->
+            <div class="relative z-10 flex justify-center gap-4">
+                <button onclick="toggleFormat()" id="formatBtn" class="smooth-transition px-6 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/40 text-sm font-semibold shadow-lg hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-white/50">
+                    Ganti Format 24H
+                </button>
+            </div>
+
+            <!-- Footer kecil -->
+            <div class="relative z-10 mt-8 pt-4 border-t border-white/10">
+                <p class="text-xs text-pink-200/60 font-light">
+                    Hosted on GitHub • Made with <span class="text-red-400">❤</span>
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // State untuk format jam (true = 24 jam, false = 12 jam)
+        let is24Hour = false;
+
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            let ampm = '';
+
+            // Update Ucapan (Greeting)
+            const greetingEl = document.getElementById('greeting');
+            if (hours >= 5 && hours < 11) greetingEl.innerText = "Selamat Pagi";
+            else if (hours >= 11 && hours < 15) greetingEl.innerText = "Selamat Siang";
+            else if (hours >= 15 && hours < 18) greetingEl.innerText = "Selamat Sore";
+            else greetingEl.innerText = "Selamat Malam";
+
+            // Logika format 12/24 Jam
+            const ampmEl = document.getElementById('ampm');
+            
+            if (!is24Hour) {
+                ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // Jam '0' jadi '12'
+                ampmEl.style.display = 'inline-block';
+                ampmEl.innerText = ampm;
+            } else {
+                ampmEl.style.display = 'none';
+            }
+
+            // Tambahkan angka 0 di depan jika angka < 10
+            hours = hours < 10 && is24Hour ? '0' + hours : hours; // Padding 0 hanya utk 24h atau jika user suka
+            // Koreksi: Untuk estetika, biasanya 12h clock digit tunggal tidak pakai 0, tapi selera. Kita pakai 0 padding biar rapi.
+            hours = hours.toString().padStart(2, '0');
+            minutes = minutes.toString().padStart(2, '0');
+            seconds = seconds.toString().padStart(2, '0');
+
+            // Update DOM Jam
+            document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
+
+            // Update Tanggal
+            const optionsDate = { year: 'numeric', month: 'long', day: 'numeric' };
+            const optionsDay = { weekday: 'long' };
+            
+            // Format Indonesia
+            document.getElementById('date').innerText = now.toLocaleDateString('id-ID', optionsDate);
+            document.getElementById('day').innerText = now.toLocaleDateString('id-ID', optionsDay);
+        }
+
+        function toggleFormat() {
+            is24Hour = !is24Hour;
+            const btn = document.getElementById('formatBtn');
+            btn.innerText = is24Hour ? "Ganti Format 12H" : "Ganti Format 24H";
+            updateClock(); // Update instan setelah klik
+        }
+
+        // Jalankan fungsi setiap detik
+        setInterval(updateClock, 1000);
+        
+        // Jalankan sekali saat load agar tidak ada delay 1 detik
+        updateClock();
+    </script>
+</body>
+</html>
